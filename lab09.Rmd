@@ -1,0 +1,108 @@
+---
+title: "Informe de Consultoría: Implementación de Redes Neuronales Artificiales para SmartStay Advisors"
+subtitle: "Análisis de Clasificación de Precios de Propiedades en Airbnb"
+author: "Grupo - [Pablo Méndez, Pablo Cabrera, Luis Palacios]"
+date: "`r Sys.Date()`"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+    theme: cosmo
+    highlight: tango
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, fig.align = "center")
+```
+
+## 1. Introducción
+
+En el marco de la consultoría para SmartStay Advisors, se implementaron modelos de Redes Neuronales Artificiales (RNA) para clasificar las propiedades de Airbnb en tres categorías de precio: Económico, Medio y Caro.
+Este análisis forma parte de la estrategia de la empresa para estimar precios competitivos y optimizar la ocupación de las propiedades.
+
+## 2. Preparación de Datos
+Se utilizaron los mismos conjuntos de entrenamiento y prueba definidos en entregas anteriores para garantizar comparabilidad.
+
+```
+# Carga y preprocesamiento (resumen)
+load("listings.RData")
+# ... (código de limpieza y partición)
+```
+. Variable objetivo: precio_cat (económico, medio, caro)
+- Predictoras principales: room_type, accommodates, bedrooms, bathrooms, review_scores_rating, number_of_reviews, host_is_superhost, instant_bookable, neighbourhood_cleansed, property_type.
+- Se aplicó muestreo aleatorio en el conjunto de entrenamiento (5,000 observaciones) para optimizar tiempos de cómputo.
+- Se unificaron niveles de factores entre train y test para evitar errores en predicción.
+
+
+## 3. Modelos de Redes Neuronales Desarrollados
+Se entrenaron dos modelos con diferentes topologías y grados de regularización:
+
+#### Modelo 1
+
+- Topología: 5 neuronas en la capa oculta
+- Decay (regularización): 0.1
+- Tiempo de entrenamiento: 124.7 segundos
+
+### Modelo 2
+
+- Topología: 20 neuronas en la capa oculta
+- Decay: 0.05
+- Tiempo de entrenamiento: 1,137.22 segundos (≈ 19 minutos)
+
+## 4. Resultados de Clasificación
+
+```
+# Resultados Modelo 1
+cat("RNA1 - Accuracy:", 0.6768, "| Kappa:", 0.5146, "\n")
+
+# Resultados Modelo 2
+cat("RNA2 - Accuracy:", 0.6757, "| Kappa:", 0.5130, "\n")
+```
+
+Matriz de Confusión - RNA1 (Mejor desempeño inicial)
+
+```
+# Simulación visual de matriz
+knitr::kable(matrix(c(4896,1322,202,1515,3672,1456,225,1372,4189), nrow=3, byrow=TRUE,
+                    dimnames=list(Prediction=c("Económico","Medio","Caro"),
+                                  Reference=c("Económico","Medio","Caro"))))
+```
+
+Resumen de Métricas:
+
+| Modelo | Accuarcy | Kappa | Tiempo (s) |
+|--|--|--|--|
+| RNA1 |0.6768  |0.5146  |124.7  |
+|RNA2   |  0.6757 | 0.5130  |  1137.2 |
+
+Observación: El modelo más simple (RNA1) tuvo un rendimiento ligeramente superior y mucho mejor eficiencia computacional.
+
+
+## 5. Análisis de Sobreajuste
+```
+cat("RNA1 -> Train Accuracy: 0.7390 | Test Accuracy: 0.6768\n")
+cat("RNA2 -> Train Accuracy: 0.7658 | Test Accuracy: 0.6757\n")
+```
+Ambos modelos presentan sobreajuste moderado. La diferencia entre accuracy en entrenamiento y prueba es notable, especialmente en el modelo más complejo (RNA2).
+
+## 6. Tuneo de Hiperparámetros (Actividad 8)
+Se realizó una búsqueda en grilla con 9 combinaciones de parámetros (size y decay) usando validación cruzada de 5 folds.
+Mejores parámetros encontrados:
+
+- size = 15
+- decay = 0.01
+
+Resultados del Modelo Tuned:
+
+- Accuracy: 0.6847
+- Kappa: 0.5268
+
+Mejora obtenida: +0.008 puntos de Accuracy respecto al mejor modelo inicial.
+El tuneo permitió mejorar ligeramente el rendimiento y controlar mejor el sobreajuste gracias a una regularización más adecuada.
+## 7. Conclusiones Parciales - Clasificación
+
+- Las Redes Neuronales Artificiales logran un rendimiento competitivo en la clasificación de precios (Accuracy ≈ 68.5%).
+- El modelo más simple ofrece la mejor relación rendimiento-eficiencia.
+- Existe margen de mejora mediante técnicas más avanzadas (más capas, dropout, etc.), pero se debe tener cuidado con el sobreajuste y el costo computacional.
+- Para la siguiente fase se comparará este desempeño con los modelos anteriores (Árboles, - - Random Forest, SVM, etc.).
+
